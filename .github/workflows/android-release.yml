@@ -6,6 +6,9 @@ on:
       - 'v*.*.*'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-release:
     runs-on: ubuntu-latest
@@ -51,7 +54,8 @@ jobs:
         run: |
           VC=$((100 + ${{ github.run_number }}))
           VN="${GITHUB_REF_NAME#v}"
-          case "$VN" in [0-9]*) ;; *) VN="1.1.$VC" ;; esac
+          case "$VN" in [0-9]*) ;; *) VN=$(node -p "require('./package.json').version") ;; esac
+          echo "VN=$VN" >> "$GITHUB_ENV"
           sed -i -E "s/versionCode [0-9]+/versionCode $VC/" android/app/build.gradle
           sed -i -E "s/versionName \"[^\"]*\"/versionName \"$VN\"/" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
@@ -100,6 +104,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.VN }}
+          target_commitish: ${{ github.sha }}
           files: |
             android/app/build/outputs/bundle/release/*.aab
             android/app/build/outputs/apk/release/*.apk
