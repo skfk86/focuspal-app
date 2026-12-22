@@ -2,3 +2,8 @@ node_modules/
 android/
 *.keystore
 *.jks
+
+# signing keys never go in the repo
+*.keystore
+*.jks
+*.keystore.base64.txt
