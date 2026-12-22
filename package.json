@@ -1,6 +1,6 @@
 {
   "name": "kairos",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "description": "Kairos — focus timer, tasks, and AI coach",
   "scripts": {
     "sync": "npx cap sync",
