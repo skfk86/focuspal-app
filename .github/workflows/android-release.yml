@@ -47,6 +47,16 @@ jobs:
           ADMOB_APP_ID: ca-app-pub-7608701150166997~5972531267
         run: python3 scripts/patch-android.py --signing
 
+      - name: Set version (versionCode = 100 + run number, versionName from the tag)
+        run: |
+          VC=$((100 + ${{ github.run_number }}))
+          VN="${GITHUB_REF_NAME#v}"
+          case "$VN" in [0-9]*) ;; *) VN="1.1.$VC" ;; esac
+          sed -i -E "s/versionCode [0-9]+/versionCode $VC/" android/app/build.gradle
+          sed -i -E "s/versionName \"[^\"]*\"/versionName \"$VN\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+          grep -E "targetSdkVersion|compileSdkVersion" android/variables.gradle
+
       - name: Cache Gradle
         uses: actions/cache@v4
         with:
